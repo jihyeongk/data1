@@ -1,0 +1,11 @@
+pandas
+pyarrow
+openpyxl
+kiwipiepy
+scikit-learn
+transformers
+torch
+bertopic
+plotly
+streamlit
+statsmodels

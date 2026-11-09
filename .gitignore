@@ -1,0 +1,19 @@
+# 데이터 (기사 원문은 저작권 때문에 커밋하지 않음)
+data/raw/
+data/processed/
+*.xlsx
+*.db
+
+# 비밀키
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# 모델 가중치
+models/
+*.bin
+*.safetensors
