@@ -11,6 +11,7 @@
     data/raw/bigkinds_monthly.csv  월별 기사 수 (빠진 달 확인용, 보고서 2장·3장 E1·E2에 사용)
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -21,6 +22,11 @@ IN_DIR = ROOT / "data" / "raw" / "bigkinds"
 OUT_FILE = ROOT / "data" / "raw" / "bigkinds_merged.parquet"  # 대용량이라 CSV 대신 Parquet
 SAMPLE_FILE = ROOT / "data" / "raw" / "bigkinds_sample.csv"
 MONTHLY_FILE = ROOT / "data" / "raw" / "bigkinds_monthly.csv"
+
+# 분석 기간: 이 기간의 기사만 합친다 (2019~2022년 파일은 폴더에 있어도 건너뜀)
+START_DATE = "2023-01-01"
+END_DATE = "2026-10-31"
+FILE_PERIOD = re.compile(r"(\d{8})-(\d{8})")  # NewsResult_20230101-20230228.xlsx
 
 # 빅카인즈 엑셀의 한글 컬럼명 → 영문 컬럼명
 # (빅카인즈 화면 개편으로 이름이 조금 다를 수 있어 여러 후보를 둔다)
@@ -54,7 +60,13 @@ def standardize(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    files = sorted(IN_DIR.glob("*.xls*"))
+    files = []
+    for f in sorted(IN_DIR.glob("*.xls*")):
+        m = FILE_PERIOD.search(f.name)
+        if m and (m.group(2) < START_DATE.replace("-", "") or m.group(1) > END_DATE.replace("-", "")):
+            continue  # 분석 기간 밖의 파일
+        files.append(f)
+    print(f"분석 기간 {START_DATE} ~ {END_DATE}, 대상 파일 {len(files)}개")
     if not files:
         sys.exit(f"{IN_DIR.relative_to(ROOT)} 폴더에 빅카인즈 엑셀 파일을 넣어주세요.")
 
@@ -76,6 +88,9 @@ def main() -> None:
 
     # 날짜: 빅카인즈는 20190701 형식
     data["date"] = pd.to_datetime(data["date"].astype(str).str[:8], format="%Y%m%d", errors="coerce")
+    in_period = data["date"].between(START_DATE, END_DATE)
+    data = data[in_period]
+    total = len(data)
 
     # 분석제외 기사(중복·오류로 빅카인즈가 표시한 기사) 제거
     excluded = data["excluded"].fillna("").str.strip().ne("")

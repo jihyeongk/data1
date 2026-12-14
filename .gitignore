@@ -1,6 +1,8 @@
 # 데이터 (기사 원문은 저작권 때문에 커밋하지 않음)
 data/raw/
 data/processed/
+# 기사 원문이 들어 있는 라벨링 작업 파일
+data/labeled/labeling_*.xlsx
 *.xlsx
 *.db
 
